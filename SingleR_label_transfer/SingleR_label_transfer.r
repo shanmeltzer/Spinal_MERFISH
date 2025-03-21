@@ -14,7 +14,7 @@ anndata <- import("anndata")
 # load scRNA-seq reference
 # RNA <- anndata$read_h5ad("/maiziezhou_lab/yunfei/Projects/merfish_mouse_spinalcord/bindSC/input_MERFISH_spinal_cord/GSE103892_filtered_ref_raw.h5ad")
 # RNA <- anndata$read_h5ad("/maiziezhou_lab/yunfei/Projects/merfish_mouse_spinalcord/bindSC/input_MERFISH_spinal_cord/GSM3017261_150000_CNS_nuclei_raw.h5ad")
-RNA <- anndata$read_h5ad("/maiziezhou_lab2/yunfei/Projects/Spinal_MERFISH/SingleR_label_transfer/GSM3017261_150000_CNS_nuclei_p11_all_resolved.h5ad")
+RNA <- anndata$read_h5ad("/maiziezhou_lab2/yunfei/Projects/Spinal_MERFISH/SingleR_label_transfer/GSM3017261_nuclei_p11_resolved.h5ad")
 
 # Extract the count matrix
 counts <- as.matrix(RNA$X)
@@ -40,7 +40,7 @@ RNAseurat_norm <- NormalizeData(RNAseurat, normalization.method = "LogNormalize"
 
 ## load MERFISH data
 # ST <- anndata$read_h5ad("/maiziezhou_lab/yunfei/Projects/merfish_mouse_spinalcord/bindSC/input_MERFISH_spinal_cord/MERFISH_second_round_raw.h5ad")
-ST <- anndata$read_h5ad("/maiziezhou_lab2/yunfei/Projects/Spinal_MERFISH/temp/MERFISH_spinal_cord_resolved_raw_mat.h5ad")
+ST <- anndata$read_h5ad("/maiziezhou_lab2/yunfei/Projects/Spinal_MERFISH/temp/MERFISH_spinal_cord_resolved.h5ad")
 
 # Extract the count matrix
 counts <- as.matrix(ST$X)
