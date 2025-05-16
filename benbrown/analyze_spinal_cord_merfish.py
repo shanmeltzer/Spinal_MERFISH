@@ -122,12 +122,58 @@ def filter_boundary_points_iqr(x_points, y_points, iqr_factor):
 
     return x_points[mask], y_points[mask]
 
+# yunfei 5.13
+def anchor_based_rotation(df, df_anchor, x_col='center_x', y_col='center_y', anchor_col='anchor'):
+    # Use labeled anchors
+    left_anchor = df_anchor[df_anchor[anchor_col] == 0].iloc[0]
+    right_anchor = df_anchor[df_anchor[anchor_col] == 1].iloc[0]
+
+    # Get coordinates
+    x1, y1 = left_anchor[x_col], left_anchor[y_col]
+    x2, y2 = right_anchor[x_col], right_anchor[y_col]
+
+    # Compute angle to rotate so the line (left -> right anchor) is horizontal
+    angle = -np.arctan2(y2 - y1, x2 - x1)  # negative to rotate clockwise
+
+    # Create rotation matrix
+    cos_theta, sin_theta = np.cos(angle), np.sin(angle)
+    R = np.array([[cos_theta, -sin_theta],
+                  [sin_theta,  cos_theta]])
+
+    # Center for rotation: we use the midpoint of the two anchor points
+    cx, cy = (x1 + x2) / 2, (y1 + y2) / 2
+
+    def rotate_df(input_df):
+        coords = input_df[[x_col, y_col]].values
+        # Translate to origin
+        coords -= np.array([cx, cy])
+        # Apply rotation
+        rotated = coords @ R.T
+        # Translate back
+        rotated += np.array([cx, cy])
+        rotated_df = input_df.copy()
+        rotated_df[[x_col, y_col]] = rotated
+        return rotated_df
+
+    # Rotate both dataframes
+    df_rotated = rotate_df(df)
+    df_anchor_rotated = rotate_df(df_anchor)
+
+    # wont have effect
+    min_y = df_anchor_rotated[y_col].min()
+    delta_y = min_y - df_anchor_rotated[y_col].mean()
+    df_rotated[y_col] += delta_y
+    df_anchor_rotated[y_col] += delta_y
+
+    return df_rotated, df_anchor_rotated
+
 
 def fit_northern_boundary(df, celltype_column, x_col, y_col, bins, meninges_label,
                           filter_method, iqr_factor,
                           fit_method, poly_degree, ransac_threshold,
                           boundary_method='meninges',
-                          predefined_boundary_points=None):
+                          predefined_boundary_points=None,
+                          boundary_cells=None):
     """
     Identifies initial boundary points using the chosen method and fits a curve.
 
@@ -181,6 +227,27 @@ def fit_northern_boundary(df, celltype_column, x_col, y_col, bins, meninges_labe
         meninges_cells = df[df[celltype_column] == meninges_label]
         if meninges_cells.empty:
             raise ValueError(f"Boundary method is 'meninges' but no cells found with label '{meninges_label}'.")
+        min_x_data, max_x_data = meninges_cells[x_col].min(), meninges_cells[x_col].max()
+        bin_edges = np.linspace(min_x_data, max_x_data, bins + 1)
+        _orig_x, _orig_y = [], []
+        for i in range(len(bin_edges) - 1):
+            bin_data = meninges_cells[(meninges_cells[x_col] >= bin_edges[i]) & (meninges_cells[x_col] < bin_edges[i+1])]
+            if not bin_data.empty:
+                northern_idx = bin_data[y_col].idxmin()
+                _orig_x.append(bin_data.loc[northern_idx, x_col])
+                _orig_y.append(bin_data.loc[northern_idx, y_col])
+        if not _orig_x: raise ValueError("Meninges method: No boundary points found in any bin.")
+        orig_upper_x, orig_upper_y = np.array(_orig_x), np.array(_orig_y)
+        boundary_points_orig = (orig_upper_x, orig_upper_y)
+    
+    # 5.13 yunfei added
+    elif boundary_method == 'manual_select':
+        # assert boundary_cells != None
+
+        print(f"Finding boundary using anchoring cells...")
+        meninges_cells = boundary_cells
+        if meninges_cells.empty:
+            raise ValueError(f"Boundary method is 'manual_select' but no anchoring cells provided.")
         min_x_data, max_x_data = meninges_cells[x_col].min(), meninges_cells[x_col].max()
         bin_edges = np.linspace(min_x_data, max_x_data, bins + 1)
         _orig_x, _orig_y = [], []
