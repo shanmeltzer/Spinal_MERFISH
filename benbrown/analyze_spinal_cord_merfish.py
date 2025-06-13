@@ -581,6 +581,48 @@ def plot_cells_by_depth(df, x_col, y_col, output_prefix, depth_col='depth_from_n
     plt.close()
     print("Depth map plot saved.")
 
+
+def plot_cells_by_depth_threshold(df, x_col, y_col, output_prefix, depth_col='depth_from_north', threshold=0.26):
+    """
+    Plots cells colored by whether their depth is above or below a threshold.
+
+    Args:
+        df (pd.DataFrame): DataFrame with cell coordinates and depth values.
+        x_col (str): Name of the X-coordinate column.
+        y_col (str): Name of the Y-coordinate column.
+        output_prefix (str): Prefix for the output plot filename.
+        depth_col (str): Name of the column containing depth values.
+        threshold (float): Threshold for coloring cells.
+    """
+    filename = f"{output_prefix}.thresholded_depth_map.jpg"
+    print(f"Plotting cells by depth threshold ({threshold}) to {filename}...")
+
+    # Define colors based on threshold
+    colors = df[depth_col] > threshold
+    color_map = colors.map({True: 'red', False: 'blue'})
+
+    plt.figure(figsize=(10, 8))
+    plt.scatter(df[x_col], df[y_col], c=color_map, s=5, alpha=0.8)
+
+    # Add legend manually
+    from matplotlib.patches import Patch
+    legend_elements = [
+        Patch(facecolor='red', label=f'{depth_col} > {threshold}'),
+        Patch(facecolor='blue', label=f'{depth_col} ≤ {threshold}')
+    ]
+    plt.legend(handles=legend_elements)
+
+    # Plot formatting
+    plt.gca().invert_yaxis()
+    plt.axis('equal')
+    plt.xlabel(f'{x_col} (μm)')
+    plt.ylabel(f'{y_col} (μm)')
+    plt.title(f'Cells Colored by Depth Threshold ({threshold})')
+    plt.savefig(filename, dpi=300, bbox_inches='tight')
+    plt.close()
+    print("Thresholded depth map plot saved.")
+    
+
 def plot_highlighted_types(df, highlight_celltypes, celltype_col,
                            x_col, y_col, output_prefix, default_color='lightgrey'):
     """
