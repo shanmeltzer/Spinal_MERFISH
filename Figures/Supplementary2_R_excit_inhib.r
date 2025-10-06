@@ -3,7 +3,8 @@ library(grid)
 library(gridExtra)
 
 # Step 1: Read the confusion matrix from CSV
-conf_mat <- read.csv("/maiziezhou_lab2/yunfei/Projects/Spinal_MERFISH/Figures/confusionmat_mainct_excit.csv", row.names = 1)
+# conf_mat <- read.csv("/maiziezhou_lab2/yunfei/Projects/Spinal_MERFISH/Figures/confusionmat_mainct_excit.csv", row.names = 1)
+conf_mat <- read.csv("/maiziezhou_lab2/yunfei/Projects/Spinal_MERFISH/Figures/confusionmat_excit.csv", row.names = 1)
 # conf_mat <- read.csv("/maiziezhou_lab2/yunfei/Projects/Spinal_MERFISH/Figures/confusionmat_mainct_inhib.csv", row.names = 1)
 
 # Step 2: Convert to matrix
@@ -11,7 +12,7 @@ conf_mat <- as.matrix(conf_mat)
 colnames(conf_mat) <- gsub("\\.", "-", colnames(conf_mat))
 
 # Step 3: Open PDF device
-pdf("Suppl2-e.pdf", width = 9, height = 9)
+pdf("Suppl2-e0718.pdf", width = 9, height = 9)
 # pdf("Suppl2-f.pdf", width = 9, height = 9)
 
 # Step 4: Create heatmap as grob (graphical object)
