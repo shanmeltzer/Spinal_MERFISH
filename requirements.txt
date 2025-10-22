@@ -1,0 +1,7 @@
+scanpy>=1.9
+numpy>=1.22
+pandas>=1.4
+matplotlib>=3.5
+seaborn>=0.11
+leidenalg>=0.9
+jupyterlab>=3.4

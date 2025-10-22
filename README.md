@@ -12,6 +12,44 @@ The spinal cord integrates diverse somatosensory inputs and coordinates motor ou
 
 ---
 
+
+
+
+## 🔁 Figure Reproducibility Links
+| Figure | Description | Notebook / Script |
+|--------|--------------|------------------|
+| **Fig. 1** | MERFISH workflow overview | `figures/intro_figure.png` |
+| **Fig. 2** | 1st round Leiden clustering (14 clusters) | `first_round_clustering.ipynb` |
+| **Fig. 3** | Cluster → cell-type substitution | `curation.ipynb` |
+| **Fig. 4** | Spatial domain annotation | `scripts/spatial_annotation.ipynb` |
+| **Fig. 5** | Gene expression heatmap | `scripts/gene_expression_heatmap.ipynb` |
+
+
+## 🧰 Requirements
+- Python ≥ 3.9  
+- Scanpy ≥ 1.9  
+- NumPy, Pandas, Matplotlib, Seaborn  
+- leidenalg  
+- JupyterLab for interactive analysis  
+
+To install dependencies:
+```bash
+pip install -r requirements.txt
+```
+
+<!-- ---
+
+## 🚀 Quick Start
+```bash
+# Clone this repository
+git clone https://github.com/yourusername/Spinal_MERFISH.git
+cd Spinal_MERFISH
+
+# Launch the first-round clustering notebook
+jupyter notebook first_round_clustering.ipynb
+``` -->
+
+
 ## 👩‍🔬 Authors
 Qimeng Wang 1, 5, Yunfei Hu 2, 5, Yuling Zhu 3, Gautham Chelliah 1, Melissa Sobanko 1, Jing Peng 4, Brianna Sanchez 4, Maizie Zhou 2, 3, David D. Ginty 4, Shan Meltzer 1, 6
  
@@ -40,57 +78,6 @@ If you use this repository or methods in your research, please cite:
   doi     = {10.xxxx/xxxxx}
 }
 ```
-
-<!-- ---
-
-## 🧩 Repository Structure
-```
-Spinal_MERFISH/
-│
-├── curation.ipynb               # Leiden cluster index → cell-type substitution
-├── first_round_clustering.ipynb # First-round Leiden clustering (14 clusters)
-├── figures/                     # All analysis figures and plots
-├── data/                        # Processed data (cell metadata, expression matrices)
-├── scripts/                     # Utilities for QC, visualization, and analysis
-└── README.md                    # You are here
-``` -->
-
-<!-- ---
-
-## 🔁 Figure Reproducibility Links
-| Figure | Description | Notebook / Script |
-|--------|--------------|------------------|
-| **Fig. 1** | MERFISH workflow overview | `figures/intro_figure.png` |
-| **Fig. 2** | 1st round Leiden clustering (14 clusters) | `first_round_clustering.ipynb` |
-| **Fig. 3** | Cluster → cell-type substitution | `curation.ipynb` |
-| **Fig. 4** | Spatial domain annotation | `scripts/spatial_annotation.ipynb` |
-| **Fig. 5** | Gene expression heatmap | `scripts/gene_expression_heatmap.ipynb` |
-
---- -->
-
-## 🧰 Requirements
-- Python ≥ 3.9  
-- Scanpy ≥ 1.9  
-- NumPy, Pandas, Matplotlib, Seaborn  
-- leidenalg  
-- (Optional) JupyterLab for interactive analysis  
-
-To install dependencies:
-```bash
-pip install -r requirements.txt
-```
-
-<!-- ---
-
-## 🚀 Quick Start
-```bash
-# Clone this repository
-git clone https://github.com/yourusername/Spinal_MERFISH.git
-cd Spinal_MERFISH
-
-# Launch the first-round clustering notebook
-jupyter notebook first_round_clustering.ipynb
-``` -->
 
 ---
 
