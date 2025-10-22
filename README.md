@@ -16,13 +16,18 @@ The spinal cord integrates diverse somatosensory inputs and coordinates motor ou
 
 
 ## 🔁 Figure Reproducibility Links
+
 | Figure | Description | Notebook / Script |
 |--------|--------------|------------------|
-| **Fig. 1** | MERFISH workflow overview | `figures/intro_figure.png` |
-| **Fig. 2** | 1st round Leiden clustering (14 clusters) | `first_round_clustering.ipynb` |
-| **Fig. 3** | Cluster → cell-type substitution | `curation.ipynb` |
-| **Fig. 4** | Spatial domain annotation | `scripts/spatial_annotation.ipynb` |
-| **Fig. 5** | Gene expression heatmap | `scripts/gene_expression_heatmap.ipynb` |
+| **Fig. 1** | Overall MERFISH analysis workflow | `Figures/MainFigure1.ipynb` |
+| **Fig. 2** | Heatmap of cell type or spatial expression | `Figures/MainFigure2_HeatMap.ipynb` |
+| **Fig. 3** | - | - |
+| **Fig. 4** | Cell clustering and differential testing (Welch / Wilcoxon) | `Figures/MainFigure4.ipynb` |
+| **Fig. 5** | Spatial co-embedding and laminar organization | `Figures/MainFigure5.ipynb` |
+| **Suppl. Fig. 1** | Additional QC and cluster validation | `Figures/Supplementary1.ipynb` |
+| **Suppl. Fig. 2** | Extended co-embedding and confusion-matrix analyses | `Figures/Supplementary2.ipynb` |
+| **Suppl. Fig. 2** | Supporting code for Supplementary 2 co-embedding | `Figures/coembedding_script_forS2.ipynb` |
+| **Suppl. Fig. 2** | Generation of confusion-matrix plots | `Figures/Supp2_generate_confusinomat.ipynb` |
 
 
 ## 🧰 Requirements
