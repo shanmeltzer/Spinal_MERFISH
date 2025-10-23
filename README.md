@@ -82,4 +82,4 @@ If you use this repository or methods in your research, please cite:
 ---
 
 ## 📬 Contact
-For questions, please reach out to Correspondence: **maizie.zhou@vanderbilt.edu** and **shan.meltzer@vanderbilt.edu** and **david_ginty@hms.harvard.edu** or open an issue on GitHub.
+For questions, please reach out to Correspondence: **shan.meltzer@vanderbilt.edu** and **maizie.zhou@vanderbilt.edu** and **david_ginty@hms.harvard.edu** or open an issue on GitHub.
