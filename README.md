@@ -60,16 +60,6 @@ jupyter notebook first_round_clustering.ipynb
 ``` -->
 
 
-## 👩‍🔬 Authors
-Qimeng Wang 1, 5, Yunfei Hu 2, 5, Yuling Zhu 3, Gautham Chelliah 1, Melissa Sobanko 1, Jing Peng 4, Brianna Sanchez 4, Maizie Zhou 2, 3, David D. Ginty 4, Shan Meltzer 1, 6
- 
-1. Department of Pharmacology, Vanderbilt University, Nashville, TN 37240, USA
-2. Department of Computer Science, Vanderbilt University, Nashville, TN 37235, USA
-3. Department of Biomedical Engineering, Vanderbilt University, Nashville, TN 37235, USA
-4. Department of Neurobiology, Howard Hughes Medical Institute, Harvard Medical School, MA 02115, USA
-5. These authors contributed equally
-6. Lead contact
-
 ---
 
 ## 🧾 Citation
@@ -92,4 +82,4 @@ If you use this repository or methods in your research, please cite:
 ---
 
 ## 📬 Contact
-For questions, please reach out to Correspondence: **shan.meltzer@vanderbilt.edu** and **david_ginty@hms.harvard.edu** or open an issue on GitHub.
+For questions, please reach out to Correspondence: **maizie.zhou@vanderbilt.edu** and **shan.meltzer@vanderbilt.edu** and **david_ginty@hms.harvard.edu** or open an issue on GitHub.
