@@ -42,6 +42,7 @@ for (i in selected_0503_clean){
     per_section <- RunUMAP(per_section, reduction = "pca", dims = 1:30)
     per_section@meta.data$x <- per_section@meta.data$center_x
     per_section@meta.data$y <- per_section@meta.data$center_y
+    DefaultAssay(per_section) <- "RNA"
     per_section <- NormalizeData(per_section)
     per_section <- SeuratWrappers::RunALRA(per_section)
   NICHES_output <- RunNICHES(object = per_section,
