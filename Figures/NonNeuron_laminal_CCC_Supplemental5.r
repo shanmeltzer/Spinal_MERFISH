@@ -186,7 +186,7 @@ GOI_niche2 <- mark2 %>% group_by(cluster) %>% top_n(5,myAUC)
 niche_subset2 <- subset(combined_subset2, idents = unique(GOI_niche2$cluster))  
 
 
-############################# 
+############################# select lr pairs validated by wet lab expreiment
 norm <- function(x) {
   x %>% str_trim() %>% str_replace_all("\\p{Pd}+", "-") %>% str_to_upper()
 }
