@@ -25,10 +25,7 @@ total_data <-subset(seurat_obj,
 names(total@assays)[names(total@assays) == "originalexp"] <- "RNA"
 total <- NormalizeData(total_data)
 Idents(total) <- total$MERFISH.cell.type.annotation
-total <- FindVariableFeatures(total)
-total <- RunPCA(total)
-ElbowPlot(total,ndims=50)
-total <- RunUMAP(total,dims = 1:40)
+
 #-------------------------------------------- # select group for analysis 
 sub_total <- subset(total,idents = c('DH-ex-Reln/Nmur2', 'DH-ex-Reln/Npff', 'DH-ex-Gpr83', 'DH-in-Pdyn/Gal','DH-in-Pdyn','DH-ex-Grpr'))
 # gene expression imputation 
@@ -40,7 +37,6 @@ scc <- RunNICHES(sub_total,
                  #position.x = 'center_x',
                  #position.y = 'center_y',
                  k = NULL, 
-                 rad.set= 50,
                  cell_types = 'MERFISH.cell.type.annotation',
                  #custom_LR_database = custom_LR_database,
                  CellToCell = T)
