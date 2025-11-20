@@ -23,11 +23,17 @@ total_data <- subset(seurat_obj,
 seu_obj <- list()
 non_Neuron <- c('astrocyte-1', 'astrocyte-2', 'endothelial', 'pericyte', 'microglia', 'oligodendrocyte precursor cell', 
                 'oligodendrocyte progenitor-1', 'oligodendrocyte progenitor-2', 'oligodendrocyte-1', 'oligodendrocyte-2')
+path_xlsx <- "/maiziezhou_lab2/yuling/MouseSpinal/20250910_Validated_Interactions_Meltzer.xlsx"
+    # load wet lab experiment validated lr pairs 
+lrpair <- read_excel(path_xlsx, col_types = "text") |>
+  as.data.frame(stringsAsFactors = FALSE, check.names = FALSE)
+custom_LR_database <- lrpair[, c("source_genesymbol", "target_genesymbol","interaction")]
+     
 for (i in selected_0503_clean){
     per_section <- subset(seurat_obj, 
                         subset = Section.ID == i)
+    # set cell type as idents 
     Idents(per_section) <- as.vector(as.matrix(per_section[['MERFISH.cell.type.annotation']]))
-    
     per_section <- SCTransform(per_section, assay = "originalexp", verbose = FALSE)
     names(per_section@assays)[names(per_section@assays) == "originalexp"] <- "RNA"
     per_section <- RunPCA(per_section, assay = "SCT", verbose = FALSE)
@@ -36,16 +42,9 @@ for (i in selected_0503_clean){
     per_section <- RunUMAP(per_section, reduction = "pca", dims = 1:30)
     per_section@meta.data$x <- per_section@meta.data$center_x
     per_section@meta.data$y <- per_section@meta.data$center_y
+    DefaultAssay(per_section) <- "RNA"
     per_section <- NormalizeData(per_section)
     per_section <- SeuratWrappers::RunALRA(per_section)
-    path_xlsx <- "/maiziezhou_lab2/yuling/MouseSpinal/20250910_Validated_Interactions_Meltzer.xlsx"
-
-    lrpair <- read_excel(path_xlsx, col_types = "text") |>
-    as.data.frame(stringsAsFactors = FALSE, check.names = FALSE)
-    #lrpair <- read_excel("/maiziezhou_lab2/yuling/MouseSpinal/20250910_Validated_Interactions_Meltzer.xlsx")
-    custom_LR_database <- lrpair[, c("source_genesymbol", "target_genesymbol","interaction")]
-    #pair <- read.csv('/maiziezhou_lab2/yuling/MouseSpinal/merged_lrpairs_mouse.csv')
-  #Idents(per_section) <- as.vector(as.matrix(per_section[['MERFISH.cell.type.annotation']]))
   NICHES_output <- RunNICHES(object = per_section,
                              LR.database = "omnipath",
                              species = "mouse",
@@ -60,9 +59,7 @@ for (i in selected_0503_clean){
                              meta.data.to.map = c('orig.ident','MERFISH.cell.type.annotation'),
                              CellToCellSpatial  = T)
   niche <- NICHES_output[['CellToCellSpatial']]
-  # niche@assays$CellToCellSpatial$counts
   Idents(niche) <- as.vector(as.matrix(niche[['VectorType']]))
-  #niche <- ScaleData(niche)
   seu_obj[[i]] <- niche
 }
 laminal_1 <- c('DH-ex-Reln/Nmur2', 'DH-ex-Reln/Npff', 'DH-ex-Gpr83', 'DH-in-Pdyn/Gal','DH-in-Pdyn','DH-ex-Grpr')
@@ -81,13 +78,13 @@ laminal1_pairs <- unique_cellTocell[
     all(x %in% selected_groups)
   })
 ]
-#####
+##### extract groups of interactions happen only within laminal 1
 laminal1_p <- unique_cellTocell[
   sapply(strsplit(unique_cellTocell, " - "), function(x) {
     all(x %in% laminal_1)
   })
 ]
-################
+############### extract groups of interactions happen only within non neuron
 nonNeuron_pairs <- unique_cellTocell[
   sapply(strsplit(unique_cellTocell, " - "), function(x) {
     all(x %in% non_Neuron)
@@ -103,7 +100,8 @@ mark <- FindAllMarkers(combined_subset,
                        assay = "CellToCellSpatial")
 GOI_niche_1 <- mark %>% group_by(cluster) %>% top_n(5,myAUC)
 niche_subset_1 <- subset(combined_subset, idents = unique(GOI_niche_1$cluster))  
-##################
+ 
+################## select lr pairs validated by wet lab expreiment
 norm <- function(x) {
   x %>% str_trim() %>% str_replace_all("\\p{Pd}+", "-") %>% str_to_upper()
 }
@@ -177,7 +175,7 @@ laminal2_p <- unique_cellTocell[
 ]
 group2_pairs_without_laminal2_pairs <- setdiff(laminal2_pairs, laminal2_p)
 group2_pairs_without_NonNeuron <- setdiff(group2_pairs_without_laminal2_pairs, nonNeuron_pairs)
-
+###### subset groups with interactions in different categories -- laminal 2 & non Neuron
 combined_subset2 <- subset(combined, idents = group2_pairs_without_NonNeuron)
 mark2 <- FindAllMarkers(combined_subset2, 
                        min.pct = 0.25,
@@ -188,7 +186,7 @@ GOI_niche2 <- mark2 %>% group_by(cluster) %>% top_n(5,myAUC)
 niche_subset2 <- subset(combined_subset2, idents = unique(GOI_niche2$cluster))  
 
 
-#############################
+############################# select lr pairs validated by wet lab expreiment
 norm <- function(x) {
   x %>% str_trim() %>% str_replace_all("\\p{Pd}+", "-") %>% str_to_upper()
 }
@@ -266,7 +264,7 @@ laminal3_p <- unique_cellTocell[
 ]
 group3_pairs_without_laminal3_pairs <- setdiff(laminal3_pairs, laminal3_p)
 group3_pairs_without_NonNeuron <- setdiff(group3_pairs_without_laminal3_pairs, nonNeuron_pairs)
-
+# subset groups with interactions in different categories -- laminal 3 & non Neuron
 combined_subset3 <- subset(combined, idents = group3_pairs_without_NonNeuron)
 mark3 <- FindAllMarkers(combined_subset3, 
                        min.pct = 0.25,
@@ -283,7 +281,7 @@ pairs_norm <- norm(custom_LR_database$interaction)
 GOI_hit_3 <- GOI_niche3 %>%
   mutate(gene = as.character(gene)) %>%   #  
   filter(norm(gene) %in% pairs_norm)
-
+#  filter by score
 GOI_second_3 <- GOI_hit_3 %>%
   mutate(new_value = (pct.1 - pct.2) * myAUC * avg_log2FC) %>%   #  
   group_by(gene) %>%                                            #  
