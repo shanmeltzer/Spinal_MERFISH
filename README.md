@@ -19,12 +19,12 @@ The spinal cord integrates diverse somatosensory inputs and coordinates motor ou
 
 | Figure | Description | Notebook / Script |
 |--------|--------------|------------------|
-| **Fig. 1** | Clustering | `Figures/MainFigure1.ipynb` |
-| **Fig. 2** | Spatial Distribution | `Figures/MainFigure2_HeatMap.ipynb` |
-| **Fig. 3** | Sex Comparison | - |
-| **Fig. 4** | Cell-cell Proximity | `Figures/MainFigure4.ipynb` |
-| **Fig. 5** | Cell-cell Communication | `Figures/MainFigure5.ipynb` |
-| **Fig. 6** | SNI Comparison | - |
+| **Fig. 1** | MERFISH reveals molecularly diverse cell types and subtypes comprising the mouse spinal cord | `Figures/MainFigure1.ipynb` |
+| **Fig. 2** | Spatial organization of different neuronal subtypes in the spinal cord | `Figures/MainFigure2_HeatMap.ipynb` |
+| **Fig. 3** | Sex differences in the proportion of neuronal subtypes across the spinal cord axial levels | `Figures/Figure3_Wilcoxon.R` |
+| **Fig. 4** | Cell-cell proximity across all cell types | `Figures/MainFigure4.ipynb` |
+| **Fig. 5** | Cell-cell communication through ligand-receptor interactions between neuronal subtypes within the dorsal horn | `Figures/MainFigure5.ipynb` |
+| **Fig. 6** | Neuropathic pain caused molecular and cellular changes in spinal cord neurons | - |
 | **Suppl. Fig. 1** | Additional QC and cluster validation | `Figures/Supplementary1.ipynb` |
 | **Suppl. Fig. 2** | Extended co-embedding and confusion-matrix analyses | `Figures/Supplementary2.ipynb` |
 | **Suppl. Fig. 2** | Supporting code for Supplementary 2 co-embedding | `Figures/coembedding_script_forS2.ipynb` |
