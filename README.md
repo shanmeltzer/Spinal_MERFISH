@@ -24,7 +24,7 @@ The spinal cord integrates diverse somatosensory inputs and coordinates motor ou
 | **Fig. 3** | Sex differences in the proportion of neuronal subtypes across the spinal cord axial levels | `Figures/Figure3_Wilcoxon.R` |
 | **Fig. 4** | Cell-cell proximity across all cell types | `Figures/MainFigure4.ipynb` |
 | **Fig. 5** | Cell-cell communication through ligand-receptor interactions between neuronal subtypes within the dorsal horn | `Figures/MainFigure5.ipynb` |
-| **Fig. 6** | Neuropathic pain caused molecular and cellular changes in spinal cord neurons | - |
+| **Fig. 6** | Neuropathic pain caused molecular and cellular changes in spinal cord neurons | `Figures/MainFigure6.ipynb` |
 | **Suppl. Fig. 1** | Additional QC and cluster validation | `Figures/Supplementary1.ipynb` |
 | **Suppl. Fig. 2** | Extended co-embedding and confusion-matrix analyses | `Figures/Supplementary2.ipynb` |
 | **Suppl. Fig. 2** | Supporting code for Supplementary 2 co-embedding | `Figures/coembedding_script_forS2.ipynb` |
