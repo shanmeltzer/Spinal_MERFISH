@@ -1,0 +1,274 @@
+# parse SNI h5ad
+import pandas as pd
+import scanpy as sc
+import os
+
+# === Step 1: Read h5ad file ===
+h5ad_file = "SNI_0916.hdf5"
+adata = sc.read_h5ad(h5ad_file)
+
+# === Step 2: Read CSV file ===
+csv_file = "SNI_0916_left_right.csv"
+meta_df = pd.read_csv(csv_file)
+
+# adata.obs
+
+# === Step 3: Ensure matching format ===
+meta_df["EntityID"] = meta_df["EntityID"].astype(str)
+adata.obs_names = adata.obs_names.astype(str)
+
+# === Step 4: Set "Entity ID" as index in metadata ===
+meta_df.set_index("EntityID", inplace=True)
+
+# === Step 4: Find intersection of IDs ===
+common_ids = adata.obs_names.intersection(meta_df.index)
+
+print(f"Total AnnData cells: {len(adata.obs_names)}")
+print(f"Matching Entity IDs in CSV: {len(common_ids)}")
+
+# === Step 5: Subset both to matching cells ===
+adata = adata[common_ids].copy()
+meta_df = meta_df.loc[common_ids]
+
+# === Step 3: Parse "Custom Cells groups" ===
+def parse_label(label):
+    parts = label.split("_")
+    return pd.Series({
+        "batch": parts[0],
+        "Condition": parts[1],
+        "Mouse ID": parts[2] + "_" + parts[3],
+        "Axial level": parts[4],
+        "Side": parts[5]
+    })
+
+parsed_components = meta_df["Custom Cells groups"].apply(parse_label)
+
+parsed_components["Axial level"] = parsed_components["Axial level"].replace({
+    "C": "cervical",
+    "T": "thoracic",
+    "L": "lumbar",
+    "S": "sacral"
+})
+
+parsed_components["Side"] = parsed_components["Side"].replace({
+    "L": "left",
+    "R": "right"
+})
+
+# === Step 6: Add parsed components to AnnData.obs ===
+for col in parsed_components.columns:
+    adata.obs[col] = parsed_components[col].values
+
+adata.obs['Section ID']= meta_df["Custom Cells groups"]
+
+
+keep_genes = [x for x in adata.var.index.tolist() if 'Blank' not in x]
+adata = adata[:, keep_genes]
+
+adata
+# === Step 5: Write updated h5ad file ===
+output_file = "SNI_left_right_0917.h5ad"
+adata.write(output_file)
+
+adata_total = sc.read_h5ad('SNI_LL.h5ad')
+nag = ['Arc','Fos','Fosb','Junb','Npas4','Nr4a1']
+
+
+#SNI ARG score
+
+# adata = adata[(adata.obs['Side'] == 'left') & (adata.obs['Axial level'] == 'lumbar')]
+adata = adata_total[adata_total.obs['voting'].str.contains(r'-ex|-in|neuron', regex=True, na=False)]
+
+# 3. Normalize and scale
+sc.pp.normalize_total(adata, target_sum=1e4)
+sc.pp.log1p(adata)
+sc.pp.regress_out(adata, keys=['batch'])
+sc.pp.scale(adata, zero_center=True)
+
+
+# 4. Compute active score (mean scaled expression of NAGs)
+adata.obs['active_score'] = adata[:, nag].X.mean(axis=1)
+
+
+# # 9. Pseudobulk averaging
+# subset_adata = adata[
+#     (adata.obs['Side'] == 'left') & (adata.obs['Axial level'] == 'lumbar')
+# ]
+
+
+df = adata.obs[['Condition','voting','Section ID','active_score']]
+pseudo = df.groupby(['Condition','voting','Section ID']).mean().reset_index()
+pseudo1 = pseudo[pseudo['voting'].str.contains(r'DH-ex|DM-ex', regex=True, na=False)]
+pseudo2 = pseudo[pseudo['voting'].str.contains(r'DH-in', regex=True, na=False)]
+pseudo3 = pseudo[pseudo['voting'].str.contains(r'M-|MV-|neuron', regex=True, na=False) & ~pseudo['voting'].str.contains(r'DM-ex-', regex=True, na=False)]
+
+# 1. Perform t-tests as before
+ttest_results = []
+
+for voting_group, group_df in pseudo.groupby('voting'):
+    sham = group_df[group_df['Condition'] == 'Sham']['active_score'].dropna()
+    sni = group_df[group_df['Condition'] == 'SNI']['active_score'].dropna()
+
+    if sham.size > 0 and sni.size > 0:
+       if not (np.all(sham == 0) and np.all(sni == 0)):
+        stat, pval = mannwhitneyu(sham, sni, alternative='two-sided')
+       else:
+        stat, pval = np.nan, np.nan  # both are all-zero, test is meaningless
+    else:
+      stat, pval = np.nan, np.nan  # one group missing
+
+#     if len(sham) == len(sni):
+#         stat, pval = ttest_rel(sham.values, sni.values)
+#         test_type = 'paired'
+#     else:
+#     stat, pval = mannwhitneyu(sham, sni)  # equal_var=False)
+        # test_type = 'independent'
+    print(sham, sni)
+    print(stat, pval)
+        
+    ttest_results.append({
+        'voting': voting_group,
+        't_statistic': stat,
+        'p_value': pval,
+        # 'test_type': test_type
+    })
+
+
+
+ttest_df = pd.DataFrame(ttest_results)
+
+# 2. Define function to convert p-values to stars
+def get_sig_star(p):
+    if p < 0.001:
+        return '***'
+    elif p < 0.01:
+        return '**'
+    elif p < 0.05:
+        return '*'
+    else:
+        return 'ns'
+
+ttest_df['significance'] = ttest_df['p_value'].apply(get_sig_star)
+
+# Sort voting groups so positions match
+
+condition_order = ['Sham', 'SNI']
+
+voting_order = pseudo1['voting'].dropna().unique().tolist()
+
+# Plot pseudobulk box+lines
+plt.figure(figsize=(20,20))
+ax=sns.boxplot(
+    data=pseudo1, 
+    x='voting', 
+    y='active_score',
+    hue='Condition', 
+    showfliers=False, 
+    palette={'Sham': 'darkgray', 'SNI': 'red'},
+    medianprops={'color': 'black'},
+    width=0.6,
+     whis=[0, 100],
+     hue_order=condition_order,
+     order=voting_order
+    )
+
+# Adjust y-axis limit to max = 1.0
+ax.set_ylim(top=1.2, bottom=-0.6)
+
+# voting_order = sorted(pseudo3['voting'].unique())
+
+# Now plot the individual data points *manually*
+for i, vote in enumerate(voting_order):
+    for j, cond in enumerate(condition_order):
+        sub = pseudo1[(pseudo1['voting'] == vote) & (pseudo1['Condition'] == cond)]
+        if sub.empty or sub['active_score'].isnull().all():
+            continue
+        offset = 0.1
+        x_pos = i - offset if cond == 'Sham' else i + offset
+        plt.scatter(
+            np.full(len(sub), x_pos),
+            sub['active_score'],
+            color='black',
+            alpha=0.8,
+            s=20,
+            zorder=10,
+            
+        )
+
+# # 4. Add significance stars
+# for i, row in ttest_df.iterrows():
+#     voting = row['voting']
+#     sig = row['significance']
+
+# 3. Annotate with p-values
+# voting_order = pseudo3['voting'].unique()
+for i, row in ttest_df.iterrows():
+    voting = row['voting']
+    pval = row['p_value']
+    if voting not in voting_order:
+        continue
+    
+    # Format p-value nicely
+    if pval < 0.001:
+        label = 'p < 0.001'
+    else:
+        label = f'p = {pval:.3f}'
+    
+    # Get x position of this voting label on x-axis
+    x_pos = list(pseudo1['voting'].unique()).index(voting)
+    
+    # Estimate y-position for annotation (you can also compute max per group)
+    y_max = pseudo1[pseudo1['voting'] == voting]['active_score'].max()
+    
+    ax.text(
+        x=x_pos, 
+        y=y_max + 0.1, 
+        # s=sig, 
+        s=label,
+        ha='center', 
+        va='bottom',
+        fontsize=14, 
+        color='black',
+        fontweight='bold'
+    )
+
+
+# offset=0.1
+# # Manually plot points, colored by Section ID
+# for i, vote in enumerate(voting_order):
+#     for cond in condition_order:
+#         sub = pseudo[(pseudo['voting'] == vote) & (pseudo['Condition'] == cond)]
+#         if sub.empty or sub['active_score'].isnull().all():
+#             continue
+#         x_pos = i - offset if cond == 'SNI' else i + offset
+#         for _, row in sub.iterrows():
+#             score = row['active_score']
+#             if pd.isnull(score):
+#                         continue 
+            
+#             sid = row['Section ID']
+#             color = palette.get(sid, 'black')  # fallback if ID not found
+#             plt.scatter(
+#                 x_pos,
+#                 row['active_score'],
+#                 color=color,
+#                 edgecolor='black',
+#                 alpha=0.8,
+#                 s=40,
+#                 zorder=10,
+#                 # label='_nolegend_'  # suppress legend issues
+#             )
+
+# ax = plt.gca()
+# ax.legend_.remove() if ax.legend_ else None
+
+# Tidy up
+plt.xticks(ticks=np.arange(len(voting_order)), labels=voting_order, rotation=45, ha='right', fontsize=16)
+plt.yticks(fontsize=16)
+# plt.xlabel('Voting group', fontsize=24)
+plt.ylabel('ARG score', fontsize=24)
+# plt.legend(title='Condition', fontsize=20, title_fontsize=24)
+plt.margins(x=0.01)
+plt.tight_layout()
+# Save to PDF
+plt.savefig("DH-ex_ARG_score2.pdf", format='pdf')
