@@ -31,8 +31,7 @@ section_ids <- c(
   "0613_M5_S", "0613_M5_T", "0613_M5_C", "0613_M4_S", "0613_M4_L", "0613_M4_T",
   "0613_M4_C", "0503_F3_L", "0610_F4_L", "0613_F4_L"
 )
-# ######### when computing a subtype not in this group, please run this part again. 
-######## For example, when you compute VH-in-Chat (inhibitory), but you are currently computing cholinergic which doesn't include VH-in-Chat
+
 df_list_c_f = list()
 df_list_t_f = list()
 df_list_l_f = list()
@@ -133,7 +132,6 @@ for (i in section_ids){
       # total neuron
       neuron_list_c_f <- append(neuron_list_c_f, list(dim(seurat_neuron)[2]))
       # total cell
-      cell_list_c_f <- append(cell_list_c_f, list(dim(per_section)[2]))
       section_c_female <- append(section_c_female, list(i))
       prop <- cell_count/dim(seurat_neuron)[2] * 100
       #prop$sub <- paste0(cell_count$Freq, "/", dim(per_section)[2])
@@ -195,7 +193,6 @@ for (i in section_ids){
       # total neuron
       neuron_list_s_f <- append(neuron_list_s_f, list(dim(seurat_neuron)[2]))
       # total cell
-      cell_list_s_f <- append(cell_list_s_f, list(dim(per_section)[2]))
       section_s_female <- append(section_s_female, list(i))
       prop <- cell_count/dim(seurat_neuron)[2] * 100
       #prop$sub <- paste0(cell_count$Freq, "/", dim(per_section)[2])
@@ -230,7 +227,6 @@ for (i in section_ids){
       # total neuron
       neuron_list_t_m <- append(neuron_list_t_m, list(dim(seurat_neuron)[2]))
       # total cell
-      cell_list_t_m <- append(cell_list_t_m, list(dim(per_section)[2]))
       section_t_male <- append(section_t_male, list(i))
       prop <- cell_count/dim(seurat_neuron)[2] * 100
       #prop$sub <- paste0(cell_count$Freq, "/", dim(per_section)[2])
@@ -261,7 +257,6 @@ for (i in section_ids){
       # total neuron
       neuron_list_c_m <- append(neuron_list_c_m, list(dim(seurat_neuron)[2]))
       # total cell
-      cell_list_c_m <- append(cell_list_c_m, list(dim(per_section)[2]))
       section_c_male <- append(section_c_male, list(i))
       prop <- cell_count/dim(seurat_neuron)[2] * 100
       #prop$sub <- paste0(cell_count$Freq, "/", dim(per_section)[2])
@@ -293,7 +288,6 @@ for (i in section_ids){
       # total neuron
       neuron_list_l_m <- append(neuron_list_l_m, list(dim(seurat_neuron)[2]))
       # total cell
-      cell_list_l_m <- append(cell_list_l_m, list(dim(per_section)[2]))
       section_l_male <- append(section_l_male, list(i))
       prop <- cell_count/dim(seurat_neuron)[2] * 100
       #prop$sub <- paste0(cell_count$Freq, "/", dim(per_section)[2])
@@ -323,7 +317,6 @@ for (i in section_ids){
       # total neuron
       neuron_list_s_m <- append(neuron_list_s_m, list(dim(seurat_neuron)[2]))
       # total cell
-      cell_list_s_m <- append(cell_list_s_m, list(dim(per_section)[2]))
       section_s_male <- append(section_s_male, list(i))
       prop <- cell_count/dim(seurat_neuron)[2] * 100
       #prop$sub <- paste0(cell_count$Freq, "/", dim(per_section)[2])
@@ -441,12 +434,12 @@ df_female1 <- df_female %>%
       str_starts(group, "T") ~ "Thoracic",
       str_starts(group, "L") ~ "Lumbar",
       str_starts(group, "S") ~ "Sacral",
-      TRUE ~ "Unknown"
+
     ),
     sex = 'Female'
   ) %>%
   select(freq, spinal_level, sex) %>%
-  filter(sex != "Unknown", spinal_level != "Unknown", freq != 'NA')
+
 df_male1 <- df_male %>%
   mutate(
     spinal_level = case_when(
@@ -454,12 +447,12 @@ df_male1 <- df_male %>%
       str_starts(group, "T") ~ "Thoracic",
       str_starts(group, "L") ~ "Lumbar",
       str_starts(group, "S") ~ "Sacral",
-      TRUE ~ "Unknown"
+
     ),
     sex = 'Female'
   ) %>%
   select(freq, spinal_level, sex) %>%
-  filter(sex != "Unknown", spinal_level != "Unknown", freq != 'NA')
+
 ######################################################################## welch 
 group1 <- df_male1$freq[df_male1$spinal_level == "Cervical"]  #  
 group2 <- df_female1$freq[df_female1$spinal_level == "Cervical"]  #
