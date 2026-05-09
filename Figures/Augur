@@ -9,7 +9,7 @@ library(Augur)
 
 
 adata <- zellkonverter::readH5AD("SNI_LL.h5ad", use_hdf5 = FALSE, reader = "R")
-seurat_obj <- as.Seurat(adata, counts = "X", data = "X")
+
 
 seurat_obj <- NormalizeData(seurat_obj)
 seurat_obj <- FindVariableFeatures(seurat_obj)
@@ -18,7 +18,7 @@ seurat_obj <- RunPCA(seurat_obj, verbose = FALSE)
 
 #Harmony steps
 harmony_obj <- RunUMAP(seurat_obj, dims = 1:20, reduction = "pca")
-harmony_obj <- RunHarmony(harmony_obj, group.by.vars = 'batch', plot_convergence = FALSE)
+
 
 harmony_obj <- RunUMAP(harmony_obj, reduction = "harmony", dims = 1:20)
 harmony_obj <- FindNeighbors(harmony_obj, reduction = "harmony", dims = 1:20)
@@ -27,7 +27,7 @@ harmony_obj <- FindClusters(harmony_obj, resolution = 0.5)
 #Seurat steps
 seurat_obj <- FindNeighbors(seurat_obj, dims = 1:20)
 seurat_obj <- FindClusters(seurat_obj, resolution = 0.5)
-seurat_obj <- RunUMAP(seurat_obj, dims = 1:20)
+
 
 p1 <- DimPlot(seurat_obj, reduction = 'umap', group.by = 'batch')
 p2 <- DimPlot(seurat_obj, reduction = 'umap', group.by = 'voting')
@@ -49,10 +49,10 @@ anchors <- FindIntegrationAnchors(object.list = obj.list,
 seurat.integrated <- IntegrateData(anchorset = anchors)
 
 DefaultAssay(seurat.integrated) <- "integrated"
-seurat.integrated <- ScaleData(seurat.integrated, verbose = FALSE)
-seurat.integrated <- RunPCA(seurat.integrated, verbose = FALSE)
-seurat.integrated <- RunUMAP(seurat.integrated, dims = 1:20, verbose = FALSE)
-# ElbowPlot(seurat.integrated)
+seurat.integrated <- ScaleData(seurat.integrated)
+seurat.integrated <- RunPCA(seurat.integrated)
+seurat.integrated <- RunUMAP(seurat.integrated, dims = 1:20)
+
 
 p3 <- DimPlot(seurat.integrated, reduction = 'umap', group.by = 'batch')
 p4 <- DimPlot(seurat.integrated, reduction = 'umap', group.by = 'voting')
@@ -64,7 +64,7 @@ augur = calculate_auc(input = expr, meta = meta, subsample_size = 15, cell_type_
 
 print(augur$AUC, n=60)
 p <- plot_lollipop(augur)
-pdf("augur_SNI_Harmony15_PC20.pdf", width = 7, height = 5)  # adjust size as needed
+pdf("", width = 7, height = 5)  # adjust size as needed
 print(p)
 dev.off()
 
