@@ -113,7 +113,6 @@ for (i in section_ids){
       # total neuron
       neuron_list_c_f <- append(neuron_list_c_f, list(dim(seurat_neuron)[2]))
       # total cell
-      cell_list_c_f <- append(cell_list_c_f, list(dim(per_section)[2]))
       section_c_female <- append(section_c_female, list(i))
       prop <- cell_count/dim(per_section)[2] * 100
       prop$Var1 <- cell_count$Var1
@@ -139,7 +138,6 @@ for (i in section_ids){
       # total neuron
       neuron_list_l_f <- append(neuron_list_l_f, list(dim(seurat_neuron)[2]))
       # total cell
-      cell_list_l_f <- append(cell_list_l_f, list(dim(per_section)[2]))
       section_l_female <- append(section_l_female, list(i))
       prop <- cell_count/dim(per_section)[2] * 100
       prop$Var1 <- cell_count$Var1
@@ -163,7 +161,6 @@ for (i in section_ids){
       # total neuron
       neuron_list_s_f <- append(neuron_list_s_f, list(dim(seurat_neuron)[2]))
       # total cell
-      cell_list_s_f <- append(cell_list_s_f, list(dim(per_section)[2]))
       section_s_female <- append(section_s_female, list(i))
       prop <- cell_count/dim(per_section)[2] * 100
       prop$Var1 <- cell_count$Var1
@@ -184,7 +181,7 @@ for (i in section_ids){
       seurat_neuron <- per_section[, per_section@meta.data %>%
                                      mutate(
                                        has_two_dashes = str_count(MERFISH.cell.type.annotation, "-") == 2,
-                                       contains_neuron = str_detect(MERFISH.cell.type.annotation, regex("neuron", ignore_case = TRUE))
+                                       contains_neuron = str_detect(MERFISH.cell.type.annotation, regex("cell", ignore_case = TRUE))
                                      ) %>%
                                      mutate(keep = has_two_dashes | contains_neuron) %>%
                                      pull(keep)
@@ -209,7 +206,7 @@ for (i in section_ids){
       seurat_neuron <- per_section[, per_section@meta.data %>%
                                      mutate(
                                        has_two_dashes = str_count(MERFISH.cell.type.annotation, "-") == 2,
-                                       contains_neuron = str_detect(MERFISH.cell.type.annotation, regex("neuron", ignore_case = TRUE))
+                                       contains_neuron = str_detect(MERFISH.cell.type.annotation, regex("cell", ignore_case = TRUE))
                                      ) %>%
                                      mutate(keep = has_two_dashes | contains_neuron) %>%
                                      pull(keep)
@@ -235,7 +232,7 @@ for (i in section_ids){
       seurat_neuron <- per_section[, per_section@meta.data %>%
                                      mutate(
                                        has_two_dashes = str_count(MERFISH.cell.type.annotation, "-") == 2,
-                                       contains_neuron = str_detect(MERFISH.cell.type.annotation, regex("neuron", ignore_case = TRUE))
+                                       contains_neuron = str_detect(MERFISH.cell.type.annotation, regex("cell", ignore_case = TRUE))
                                      ) %>%
                                      mutate(keep = has_two_dashes | contains_neuron) %>%
                                      pull(keep)
@@ -243,7 +240,6 @@ for (i in section_ids){
       # total neuron
       neuron_list_l_m <- append(neuron_list_l_m, list(dim(seurat_neuron)[2]))
       # total cell
-      cell_list_l_m <- append(cell_list_l_m, list(dim(per_section)[2]))
       section_l_male <- append(section_l_male, list(i))
       prop <- cell_count/dim(per_section)[2] * 100
       prop$Var1 <- cell_count$Var1
@@ -259,7 +255,7 @@ for (i in section_ids){
       seurat_neuron <- per_section[, per_section@meta.data %>%
                                      mutate(
                                        has_two_dashes = str_count(MERFISH.cell.type.annotation, "-") == 2,
-                                       contains_neuron = str_detect(MERFISH.cell.type.annotation, regex("neuron", ignore_case = TRUE))
+                                       contains_neuron = str_detect(MERFISH.cell.type.annotation, regex("cell", ignore_case = TRUE))
                                      ) %>%
                                      mutate(keep = has_two_dashes | contains_neuron) %>%
                                      pull(keep)
@@ -311,7 +307,7 @@ neurod2_freqs_s_f <- sapply(df_list_s_f, function(df) {
   value <- df$Freq[df$Var1 == "cholinergic interneuron"]
   if (length(value) == 0) return(0) else return(value)
 })
-library(tidyverse)
+
 pad_to_equal_length <- function(...) {
   vecs <- list(...)
   max_len <- max(sapply(vecs, length))
@@ -410,7 +406,6 @@ cell_t_female <- list_padded_cell_f[[2]]
 cell_l_female <- list_padded_cell_f[[3]]
 cell_s_female <- list_padded_cell_f[[4]]
 # 
-library(tidyverse)
 
 df_female <- tibble(
   freq = c(neurod2_freqs_c_f, neurod2_freqs_t_f, neurod2_freqs_l_f, neurod2_freqs_s_f),
@@ -435,12 +430,11 @@ df_female1 <- df_female %>%
       str_starts(group, "T") ~ "Thoracic",
       str_starts(group, "L") ~ "Lumbar",
       str_starts(group, "S") ~ "Sacral",
-      TRUE ~ "Unknown"
+  
     ),
     sex = 'Female'
   ) %>%
   select(freq, spinal_level, sex) %>%
-  filter(sex != "Unknown", spinal_level != "Unknown", freq != 'NA')
 df_male1 <- df_male %>%
   mutate(
     spinal_level = case_when(
@@ -448,12 +442,11 @@ df_male1 <- df_male %>%
       str_starts(group, "T") ~ "Thoracic",
       str_starts(group, "L") ~ "Lumbar",
       str_starts(group, "S") ~ "Sacral",
-      TRUE ~ "Unknown"
+  
     ),
     sex = 'Female'
   ) %>%
   select(freq, spinal_level, sex) %>%
-  filter(sex != "Unknown", spinal_level != "Unknown", freq != 'NA')
 ## wilcoxon ---------------------------------------------- for each level 
 group1 <- df_male1$freq[df_male1$spinal_level == "Cervical"]  #  
 group2 <- df_female1$freq[df_female1$spinal_level == "Cervical"]  #
