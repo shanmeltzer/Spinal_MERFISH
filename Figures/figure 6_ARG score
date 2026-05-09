@@ -4,11 +4,11 @@ import scanpy as sc
 import os
 
 # === Step 1: Read h5ad file ===
-h5ad_file = "SNI_0916.hdf5"
+h5ad_file = ""
 adata = sc.read_h5ad(h5ad_file)
 
 # === Step 2: Read CSV file ===
-csv_file = "SNI_0916_left_right.csv"
+csv_file = ""
 meta_df = pd.read_csv(csv_file)
 
 # adata.obs
@@ -67,10 +67,10 @@ adata = adata[:, keep_genes]
 
 adata
 # === Step 5: Write updated h5ad file ===
-output_file = "SNI_left_right_0917.h5ad"
+output_file = ""
 adata.write(output_file)
 
-adata_total = sc.read_h5ad('SNI_LL.h5ad')
+adata_total = sc.read_h5ad('')
 nag = ['Arc','Fos','Fosb','Junb','Npas4','Nr4a1']
 
 
@@ -132,8 +132,6 @@ for voting_group, group_df in pseudo.groupby('voting'):
         'p_value': pval,
         # 'test_type': test_type
     })
-
-
 
 ttest_df = pd.DataFrame(ttest_results)
 
@@ -231,44 +229,3 @@ for i, row in ttest_df.iterrows():
         color='black',
         fontweight='bold'
     )
-
-
-# offset=0.1
-# # Manually plot points, colored by Section ID
-# for i, vote in enumerate(voting_order):
-#     for cond in condition_order:
-#         sub = pseudo[(pseudo['voting'] == vote) & (pseudo['Condition'] == cond)]
-#         if sub.empty or sub['active_score'].isnull().all():
-#             continue
-#         x_pos = i - offset if cond == 'SNI' else i + offset
-#         for _, row in sub.iterrows():
-#             score = row['active_score']
-#             if pd.isnull(score):
-#                         continue 
-            
-#             sid = row['Section ID']
-#             color = palette.get(sid, 'black')  # fallback if ID not found
-#             plt.scatter(
-#                 x_pos,
-#                 row['active_score'],
-#                 color=color,
-#                 edgecolor='black',
-#                 alpha=0.8,
-#                 s=40,
-#                 zorder=10,
-#                 # label='_nolegend_'  # suppress legend issues
-#             )
-
-# ax = plt.gca()
-# ax.legend_.remove() if ax.legend_ else None
-
-# Tidy up
-plt.xticks(ticks=np.arange(len(voting_order)), labels=voting_order, rotation=45, ha='right', fontsize=16)
-plt.yticks(fontsize=16)
-# plt.xlabel('Voting group', fontsize=24)
-plt.ylabel('ARG score', fontsize=24)
-# plt.legend(title='Condition', fontsize=20, title_fontsize=24)
-plt.margins(x=0.01)
-plt.tight_layout()
-# Save to PDF
-plt.savefig("DH-ex_ARG_score2.pdf", format='pdf')
