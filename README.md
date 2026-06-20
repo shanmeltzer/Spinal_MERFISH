@@ -79,7 +79,7 @@ If you use this repository or methods in your research, please cite:
 }
 ```
 
-## Interactive Website
+## Interactive Websites
 Wildtype 6 runs:
 
 https://webatlas.cog.sanger.ac.uk/latest/index.html?config=https://qwneuron.github.io/MERFISH-mouse-spinal-cord-atlas/0328-wildtype-config.json
